@@ -2,7 +2,6 @@ package emaildriver
 
 import (
 	"bytes"
-	"crypto/tls"
 	"errors"
 	"net"
 	"strconv"
@@ -134,11 +133,7 @@ func (m *SMTPEmailBackend) Send(emailMeta EmailMeta, emailData interface{}, text
 	} else {
 		dialer = gomail.NewDialer(m.host, m.port, m.user, m.pass)
 	}
-	if m.tlsInsecureSkipVerify {
-		dialer.TLSConfig = &tls.Config{
-			InsecureSkipVerify: true,
-		}
-	}
+	dialer.TLSConfig = smtpTLSConfig(m.host, m.tlsInsecureSkipVerify)
 
 	if err := dialer.DialAndSend(msg); err != nil {
 		log.WithError(err).Error("error sending mail")
